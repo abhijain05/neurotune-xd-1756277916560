@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebDynpro xmlns="http://www.sap.com/wd/webdynpro">
+  <View name="OrderOverview">
+    <Title text="SAPUI5 App"/>
+    <Layout>
+      <VerticalLayout id="MainLayout">
+        <!-- Search Section -->
+        <FlowLayout id="SearchSection">
+          <Label text="Search" labelFor="SearchInputField"/>
+          <InputField id="SearchInputField" value="{/SearchValue}" width="200px"/>
+          <Button id="GoButton" text="Go" onAction="onActionGo"/>
+        </FlowLayout>
+
+        <!-- Filter Heading -->
+        <TextView id="FilterHeading" text="Filter"/>
+
+        <!-- Filter Controls -->
+        <FlowLayout id="FilterControls">
+          <Label text="Status" labelFor="StatusDropDown"/>
+          <DropDownByKey id="StatusDropDown"
+                         selectedKey="{/SelectedStatus}"
+                         onAction="onActionStatusChange">
+            <Items>
+              <CollectionRef collection="{/StatusOptions}" type="StatusOption" keyPath="StatusKey" textPath="StatusText"/>
+            </Items>
+          </DropDownByKey>
+        </FlowLayout>
+
+        <!-- Table Section -->
+        <Table id="OrdersTable" dataSource="{/Orders}" design="Alternating" visibleRowCount="5">
+          <Columns>
+            <Column id="OrderIDColumn" width="80px">
+              <TextView text="Order ID"/>
+              <template>
+                <TextView text="{Order_ID}"/>
+              </template>
+            </Column>
+            <Column id="ProductColumn" width="120px">
+              <TextView text="Product"/>
+              <template>
+                <TextView text="{Product_Name}"/>
+              </template>
+            </Column>
+            <Column id="StatusColumn" width="100px">
+              <TextView text="Status"/>
+              <template>
+                <TextView text="{Order_Status}"/>
+              </template>
+            </Column>
+            <Column id="AmountColumn" width="100px" hAlign="Right">
+              <TextView text="Amount"/>
+              <template>
+                <TextView text="{Order_Amount}"/>
+              </template>
+            </Column>
+          </Columns>
+        </Table>
+      </VerticalLayout>
+    </Layout>
+  </View>
+  <Controller name="OrderOverviewController">
+    <Methods>
+      <Method name="onActionGo" action="GoButton">
+        <Description>Handles the action when the 'Go' button is clicked.</Description>
+        <Parameters>
+          <Parameter name="event" type="com.sap.tc.webdynpro.progmodel.api.IWDAction" description="Action event"/>
+        </Parameters>
+        <Implementation>
+          // Example: Retrieve search value from context and log it
+          String searchValue = wdContext.currentContextElement().getSearchValue();
+          wdThis.wdGetAPI().getMessageManager().reportSuccess("Performing search for: " + searchValue);
+          // Add logic to perform search based on /SearchValue, e.g., filter table data
+          // wdContext.nodeOrders().invalidate();
+          // wdContext.nodeOrders().supplyElements();
+        </Implementation>
+      </Method>
+      <Method name="onActionStatusChange" action="StatusDropDown">
+        <Description>Handles the action when the status dropdown selection changes.</Description>
+        <Parameters>
+          <Parameter name="event" type="com.sap.tc.webdynpro.progmodel.api.IWDAction" description="Action event"/>
+        </Parameters>
+        <Implementation>
+          // Example: Retrieve selected status key from context and log it
+          String selectedStatus = wdContext.currentContextElement().getSelectedStatus();
+          wdThis.wdGetAPI().getMessageManager().reportSuccess("Filtering by status: " + selectedStatus);
+          // Add logic to filter table data based on /SelectedStatus
+          // wdContext.nodeOrders().invalidate();
+          // wdContext.nodeOrders().supplyElements();
+        </Implementation>
+      </Method>
+      <Method name="wdDoInit">
+        <Description>Initializes the view context and populates mock data for demonstration.</Description>
+        <Parameters/>
+        <Implementation>
+          // Initialize search value
+          wdContext.currentContextElement().setSearchValue("");
+
+          // Populate status options for the dropdown
+          IWDNode statusOptionsNode = wdContext.nodeStatusOptions();
+          IWDNodeElement statusElement;
+
+          // The first item should match the placeholder "Status" in the image
+          statusElement = statusOptionsNode.createAndAddElement();
+          statusElement.setAttributeValue("StatusKey", "All");
+          statusElement.setAttributeValue("StatusText", "Status");
+
+          statusElement = statusOptionsNode.createAndAddElement();
+          statusElement.setAttributeValue("StatusKey", "InProcess");
+          statusElement.setAttributeValue("StatusText", "In Process");
+
+          statusElement = statusOptionsNode.createAndAddElement();
+          statusElement.setAttributeValue("StatusKey", "Shipped");
+          statusElement.setAttributeValue("StatusText", "Shipped");
+
+          // Set initial selected status to the "All" option
+          wdContext.currentContextElement().setSelectedStatus("All");
+
+          // Populate table data (mock data)
+          IWDNode ordersNode = wdContext.nodeOrders();
+          IWDNodeElement orderElement;
+
+          orderElement = ordersNode.createAndAddElement();
+          orderElement.setAttributeValue("Order_ID", "050");
+          orderElement.setAttributeValue("Product_Name", "Lamp");
+          orderElement.setAttributeValue("Order_Status", "In Process");
+          orderElement.setAttributeValue("Order_Amount", "€ 45,00");
+
+          orderElement = ordersNode.createAndAddElement();
+          orderElement.setAttributeValue("Order_ID", "081");
+          orderElement.setAttributeValue("Product_Name", "Phone");
+          orderElement.setAttributeValue("Order_Status", "Shipped");
+          orderElement.setAttributeValue("Order_Amount", "€ 200,00");
+
+          orderElement = ordersNode.createAndAddElement();
+          orderElement.setAttributeValue("Order_ID", "109");
+          orderElement.setAttributeValue("Product_Name", "Tablet");
+          orderElement.setAttributeValue("Order_Status", "Shipped");
+          orderElement.setAttributeValue("Order_Amount", "€ 300,00");
+
+          orderElement = ordersNode.createAndAddElement();
+          orderElement.setAttributeValue("Order_ID", "123");
+          orderElement.setAttributeValue("Product_Name", "Chair");
+          orderElement.setAttributeValue("Order_Status", "In Process");
+          orderElement.setAttributeValue("Order_Amount", "€ 70,00");
+
+        </Implementation>
+      </Method>
+    </Methods>
+    <Context>
+      <Node name="Context" cardinality="1..1" singleton="true">
+        <!-- Attribute for the search input field -->
+        <Attribute name="SearchValue" type="String" />
+        <!-- Attribute for the selected key of the status dropdown -->
+        <Attribute name="SelectedStatus" type="String" />
+        <!-- Node for populating the status dropdown options -->
+        <Node name="StatusOptions" cardinality="0..n" singleton="false" selection="0..1">
+          <Attribute name="StatusKey" type="String" />
+          <Attribute name="StatusText" type="String" />
+        </Node>
+        <!-- Node for the table data -->
+        <Node name="Orders" cardinality="0..n" singleton="false" selection="0..1">
+          <Attribute name="Order_ID" type="String" />
+          <Attribute name="Product_Name" type="String" />
+          <Attribute name="Order_Status" type="String" />
+          <Attribute name="Order_Amount" type="String" /> <!-- Stored as string to match the exact "€ XX,XX" format shown in the image -->
+        </Node>
+      </Node>
+    </Context>
+  </Controller>
+</WebDynpro>
